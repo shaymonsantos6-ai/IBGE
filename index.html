@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passa Aí – Recenseador IBGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: animado, encorajador, de game educativo — sem perder a seriedade de concurso.
+   IDEA: a trilha do recenseador pelo setor censitário: cada módulo é uma parada no mapa.
+   PICTURE: a trilha em zigue-zague de "paradas" com estrelas e cadeados.
+   COLOUR/TYPE: azul-noite da marca, amarelo "Aí" como acento, verde de acerto; Baloo 2 + Nunito.
+   LAYOUT: barra de status no topo, abas, conteúdo até 1100px; no celular, abas fixas embaixo. */
+:root{color-scheme:dark;--bg:light-dark(#eef3ff,#06113a);--panel:light-dark(#fff,#0d1d52);--panel2:light-dark(#e2eaff,#132a6e);--ink:light-dark(#0a1a4a,#f3f6ff);--mute:light-dark(#4a5a85,#a9b6de);--line:light-dark(#d3ddf5,#21388a);--blue:light-dark(#1e5bd8,#3d7bff);--yel:#ffc61a;--yelInk:#3a2a00;--grn:#22c55e;--red:#e05252}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;font-weight:800;background:var(--panel2);border-bottom:4px solid var(--line)}
+.btn.pri{background:var(--yel);color:var(--yelInk);border-bottom-color:#c98f00}.btn.blue{background:var(--blue);color:#fff;border-bottom-color:#0f3a99}
+.btn:active{transform:translateY(2px);border-bottom-width:2px}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.mute{color:var(--mute)}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:light-dark(#0a1a4a,#040c2b);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:nowrap}
+@media(min-width:761px){.chip.dl{display:none}}
+@media(max-width:760px){.top .wrap{flex-wrap:wrap;gap:8px;padding-block:6px}}
+.brand{font-size:30px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:6px}
+.brand b{color:var(--yel)}.brand svg{flex:none}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;background:#ffffff14;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.tabs{display:flex;gap:4px}
+.tabs a{color:#cdd8ff;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:12px;display:flex;align-items:center;gap:6px;font-size:15px}
+.tabs a.on{background:var(--yel);color:var(--yelInk)}
+.tabs svg{width:20px;height:20px}
+@media(max-width:760px){.tabs{position:fixed;bottom:0;left:0;right:0;background:light-dark(#0a1a4a,#040c2b);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}.tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}body{padding-bottom:76px}.brand{font-size:26px}}
+.theme{width:40px;height:40px;border-radius:12px;background:#ffffff14;display:grid;place-items:center}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand" aria-label="Passa Aí"><svg width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="4"/><path d="M11 21l6 6 13-14" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Passa <b>Aí</b></div>
+  <nav class="tabs" id="tabs">
+    <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Trilha</a>
+    <a href="#simulado" data-tab="simulado"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 10.4l4 2.3-1 1.7-5-3V6h2z"/></svg>Simulado</a>
+    <a href="#revisao" data-tab="revisao"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4V1L7 6l5 5V7a6 6 0 11-6 6H4a8 8 0 108-9z"/></svg>Revisão</a>
+    <a href="#progresso" data-tab="progresso"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Progresso</a>
+  </nav>
+  <div class="stats" id="stats"></div>
+  <button class="theme" id="themeBtn" aria-label="Alternar tema claro/escuro"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 3a9 9 0 109 9 7 7 0 01-9-9z"/></svg></button>
+</div></header>
+
+<style>
+main{padding:24px 0 48px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.count{background:linear-gradient(135deg,#1e5bd8,#0a1a4a);color:#fff;border:0;position:relative;overflow:hidden}
+.slog{font-size:clamp(34px,5.5vw,52px);margin-top:10px}.slog span{color:var(--yel)}
+.lvl{height:12px;border-radius:999px;background:#ffffff22;overflow:hidden;max-width:360px}.lvl i{display:block;height:100%;background:var(--yel);border-radius:999px}
+.count::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;border:26px solid #ffffff12}
+.goal{display:flex;gap:18px;align-items:center}
+.ring{width:110px;height:110px;flex:none}
+.name{background:transparent;border:0;border-bottom:2px dashed #ffffff66;color:#fff;font:inherit;font-weight:800;width:11em;font-size:16px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.fact{background:var(--panel2);border-radius:14px;padding:12px}.fact b{display:block;font-family:"Baloo 2";font-size:24px;line-height:1.1}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="wrap" id="view" aria-live="polite"></main>
+
+<style>
+.dtabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 8px}
+.dtab{padding:10px 16px;border-radius:999px;background:var(--panel2);font-weight:800}
+.dtab.on{background:var(--ink);color:var(--bg)}
+.path{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 0}
+.path::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:4px dashed var(--line)}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:200px;text-align:center}
+.dot{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-family:"Baloo 2";font-size:30px;font-weight:800;background:var(--blue);color:#fff;border-bottom:6px solid #0f3a99;box-shadow:0 0 0 6px var(--bg)}
+.stop.done .dot{background:var(--yel);color:var(--yelInk);border-bottom-color:#c98f00}
+.stop.lock .dot{background:var(--panel2);color:var(--mute);border-bottom-color:var(--line);cursor:not-allowed}
+.stop.next .dot{animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--bg),0 0 0 14px #3d7bff55}}
+.stop .lbl{font-weight:800;font-size:14px;line-height:1.25;background:var(--bg);padding:2px 6px;border-radius:8px}
+.stars{display:flex;gap:2px}.stars svg{width:18px;height:18px}
+</style>
+
+<style>
+.lesson h1{font-size:clamp(30px,5vw,44px)}
+.sec{margin-top:16px}.sec h2{font-size:24px;margin-bottom:8px}
+.sec p,.sec li{max-width:70ch}.sec ul,.sec ol{padding-left:22px}
+.tip{background:light-dark(#fff6d6,#3a2e05);border-left:5px solid var(--yel);border-radius:10px;padding:10px 14px;margin-top:10px}
+.src{font-size:14px;color:var(--mute);margin-top:6px}
+.resumo{background:light-dark(#e6f9ee,#0b3a24);border:0}.resumo li{margin:4px 0}
+.back{font-weight:800;color:var(--mute);min-height:44px;display:inline-flex;align-items:center;gap:6px}
+</style>
+
+<style>
+.qbar{height:16px;border-radius:999px;background:var(--panel2);overflow:hidden;flex:1}
+.qbar i{display:block;height:100%;background:var(--grn);border-radius:999px;transition:width .3s}
+.stmt{font-size:19px;font-weight:700;white-space:pre-line;margin:18px 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px;border-radius:16px;background:var(--panel);border:2px solid var(--line);border-bottom-width:5px;font-weight:600;min-height:56px}
+.opt .let{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-weight:800}
+.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:light-dark(#e3ecff,#17307c)}
+.opt.ok{border-color:var(--grn);background:light-dark(#dcfce7,#0b3a24)}.opt.ok .let{background:var(--grn);color:#fff}
+.opt.bad{border-color:var(--red);background:light-dark(#fde2e2,#4a1414)}.opt.bad .let{background:var(--red);color:#fff}
+.fb{margin-top:16px;border-radius:18px;padding:16px;border:0}
+.fb.ok{background:light-dark(#dcfce7,#0b3a24)}.fb.bad{background:light-dark(#fde2e2,#4a1414)}
+.fb h3{font-size:24px}
+.combo{font-family:"Baloo 2";font-weight:800;color:var(--yel);font-size:20px;white-space:nowrap}
+</style>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:8px 14px;border-radius:12px;background:var(--panel2);font-weight:800;min-height:44px}.seg button.on{background:var(--blue);color:#fff}
+.qnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.qnav button{height:40px;border-radius:10px;background:var(--panel2);font-weight:800;font-size:14px}
+.qnav button.a{background:var(--blue);color:#fff}.qnav button.cur{outline:3px solid var(--yel)}
+.clock{font-family:"Baloo 2";font-size:28px;font-weight:800;white-space:nowrap}
+.bar{height:12px;border-radius:999px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;border-radius:999px}
+.kpi b{display:block;font-family:"Baloo 2";font-size:clamp(30px,5vw,40px);line-height:1}
+.badge{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--panel2)}
+.badge .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--line)}
+.badge.got .ic{background:var(--yel);color:var(--yelInk)}.badge:not(.got){opacity:.6}
+.days{display:flex;gap:4px;align-items:flex-end;height:110px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;color:var(--mute)}
+.days span{width:100%;border-radius:6px 6px 2px 2px;background:var(--blue);min-height:3px}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:90px;font:14px monospace;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+input[type=text],input[type=number]{font:16px Nunito;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:44px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--yel);color:var(--yelInk);font-weight:800;padding:12px 20px;border-radius:16px;z-index:50;box-shadow:0 8px 24px #0006;animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,20px);opacity:0}}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:60;padding:16px}
+.modal .card{max-width:440px;width:100%}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding:20px 0 30px;margin-top:20px}
+</style>
+<footer class="wrap foot">
+  <b>Passa Aí</b> é um material de estudo independente, sem vínculo com o IBGE ou com a Fundação Cesgranrio. As questões são originais, no estilo da banca. Os Conhecimentos Técnicos seguem a apostila oficial "Conhecimentos básicos para o 12º Censo Agropecuário, Florestal e Aquícola" (IBGE/ENCE), indicada no Anexo III do Edital nº 03/2026, e as regras da prova seguem o próprio edital. Confira sempre os documentos oficiais em <a href="https://www.cesgranrio.org.br" style="color:inherit">cesgranrio.org.br</a>.
+  <p style="margin:10px 0 0"><b>Produto temporário:</b> disponível apenas até o encerramento deste concurso; depois, o app será desativado.
+  · <a href="#termos" style="color:inherit;font-weight:800">Termos de Uso</a> · <a href="#privacidade" style="color:inherit;font-weight:800">Política de Privacidade (LGPD)</a></p>
+</footer>
+
+<script src="content-tc.js"></script>
+<script src="content-pt.js"></script>
+<script src="content-mt.js"></script>
+<script src="extra-tc1.js"></script>
+<script src="extra-tc2.js"></script>
+<script src="extra-pt.js"></script>
+<script src="extra-mt.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODS=window.MODS||[];
+MODS.forEach(m=>{const x=(window.EXTRA||{})[m.id];if(x)m.q=m.q.concat(x)});
+/* ===== CONFIGURAÇÃO DO VENDEDOR — preencha antes de publicar ===== */
+const CONFIG={
+  empresa:'',      /* nome completo ou razão social do responsável pelo app */
+  cnpj:'',         /* CPF ou CNPJ */
+  email:'',        /* e-mail de contato e do encarregado (LGPD) */
+  desativacao:''   /* data prevista de desativação, ex.: '30/04/2027' (deixe vazio para usar o texto padrão) */
+};
+const cfgTxt=(k,l)=>CONFIG[k]?esc(CONFIG[k]):`<mark>[preencher: ${l}]</mark>`;
+const DISC={tc:{n:'Conhecimentos Técnicos',s:'Técnicos',c:'var(--yel)',q:30},pt:{n:'Língua Portuguesa',s:'Português',c:'var(--blue)',q:15},mt:{n:'Matemática',s:'Matemática',c:'var(--grn)',q:15}};
+const ORDER=['tc','pt','mt'];
+const QI={};MODS.forEach(m=>m.q.forEach((q,i)=>{QI[m.id+'-'+i]={m,q,i}}));
+const byD=d=>MODS.filter(m=>m.d===d);
+const qidsOf=d=>Object.keys(QI).filter(k=>!d||QI[k].m.d===d);
+const EXAM=new Date('2027-01-31T13:00:00-03:00');
+const KEY='passaai-v1',INTER=[1,3,7,15,30];
+const LEVELS=['Iniciante','Aprendiz de campo','Recenseador em treino','Recenseador','Recenseador experiente','Mestre do setor','Lenda do Censo'];
+const blank=()=>({name:'',xp:0,mods:{},qs:{},days:{},errs:{},sims:[],ach:{},goal:20,free:false,theme:'',last:null});
+let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const L='ABCDE';
+const ICON={star:c=>`<svg viewBox="0 0 24 24"><path fill="${c}" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>`,
+ lock:'<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0110 0v3h1v11H6V10zm2 0h6V7a3 3 0 00-6 0z"/></svg>',
+ fire:'<svg viewBox="0 0 24 24"><path fill="#ff8a1a" d="M12 2s6 5 6 11a6 6 0 01-12 0c0-3 2-5 2-5s0 3 2 4c0-5 2-10 2-10z"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path fill="#ffc61a" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><path fill="#9fc0ff" d="M7 2h2v2h6V2h2v2h3v17H4V4h3zm-1 7v10h12V9z"/></svg>'};
+
+/* ---------- cálculos ---------- */
+const level=()=>Math.floor(S.xp/200)+1;
+const title=()=>LEVELS[Math.min(Math.floor((level()-1)/2),LEVELS.length-1)];
+const streak=()=>{let k=dkey(),n=0;if(!S.days[k])k=addDays(k,-1);while(S.days[k]){n++;k=addDays(k,-1)}return n};
+const today=()=>S.days[dkey()]||0;
+const daysLeft=()=>Math.max(0,Math.ceil((EXAM-new Date())/864e5));
+const accD=d=>{let c=0,w=0;for(const k in S.qs){if(QI[k]&&(!d||QI[k].m.d===d)){c+=S.qs[k].c;w+=S.qs[k].w}}return{c,w,t:c+w,p:c+w?c/(c+w):0}};
+const accM=m=>{let c=0,w=0;m.q.forEach((_,i)=>{const s=S.qs[m.id+'-'+i];if(s){c+=s.c;w+=s.w}});return{c,w,t:c+w,p:c+w?c/(c+w):0}};
+const starsOf=b=>b>=1?3:b>=.8?2:b>=.6?1:0;
+const unlocked=m=>{if(S.free)return true;const list=byD(m.d),i=list.indexOf(m);return i===0||((S.mods[list[i-1].id]||{}).best||0)>=.6};
+const dueErrs=()=>Object.keys(S.errs).filter(k=>QI[k]&&S.errs[k].due<=dkey());
+const nextMod=d=>{for(const dd of d?[d]:ORDER){const m=byD(dd).find(m=>unlocked(m)&&((S.mods[m.id]||{}).best||0)<.6);if(m)return m}return null};
+
+/* ---------- registro ---------- */
+function record(qid,ok){
+  const st=S.qs[qid]||(S.qs[qid]={c:0,w:0});ok?st.c++:st.w++;
+  const t=dkey();S.days[t]=(S.days[t]||0)+1;
+  const e=S.errs[qid];
+  if(!ok)S.errs[qid]={box:0,due:addDays(t,1)};
+  else if(e){e.box++;if(e.box>=INTER.length)delete S.errs[qid];else e.due=addDays(t,INTER[e.box])}
+}
+const ACH=[
+ {id:'a10',t:'Primeiros 10 acertos',d:'Acerte 10 questões',f:()=>accD().c>=10},
+ {id:'q100',t:'100 questões',d:'Responda 100 questões',f:()=>accD().t>=100},
+ {id:'star3',t:'Gabaritou!',d:'Faça 3 estrelas em um módulo',f:()=>Object.values(S.mods).some(m=>m.best>=1)},
+ {id:'sim1',t:'Primeiro simulado',d:'Conclua um simulado',f:()=>S.sims.length>0},
+ {id:'st7',t:'7 dias seguidos',d:'Estude 7 dias em sequência',f:()=>streak()>=7},
+ {id:'mt80',t:'Fera em Matemática',d:'80% de acertos em Matemática (mín. 30 questões)',f:()=>{const a=accD('mt');return a.t>=30&&a.p>=.8}},
+ {id:'ptall',t:'Domínio de Português',d:'Conclua todos os módulos de Português',f:()=>byD('pt').every(m=>(S.mods[m.id]||{}).best>=.6)},
+ {id:'tcall',t:'Especialista em Técnicos',d:'Conclua todos os módulos de Técnicos',f:()=>byD('tc').every(m=>(S.mods[m.id]||{}).best>=.6)},
+ {id:'pass',t:'Dentro do edital',d:'Atinja os mínimos do edital num simulado oficial',f:()=>S.sims.some(s=>s.mode==='oficial'&&s.pass)}];
+function checkAch(){ACH.forEach(a=>{if(!S.ach[a.id]&&a.f()){S.ach[a.id]=dkey();toast('Conquista: '+a.t)}})}
+let tt;function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),2600)}
+function modal(html,btns){const w=document.createElement('div');w.className='modal';w.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}<div class="row" style="margin-top:16px;justify-content:flex-end"></div></div>`;const r=w.querySelector('.row');btns.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=t;b.onclick=()=>{w.remove();fn&&fn()};r.appendChild(b)});w.addEventListener('click',e=>{if(e.target.closest('a'))w.remove()});document.body.appendChild(w);r.lastChild.focus()}
+
+/* ---------- topo ---------- */
+function renderStats(){
+  $('#stats').innerHTML=`<span class="chip" title="Dias seguidos">${ICON.fire}${streak()}</span><span class="chip" title="Experiência">${ICON.bolt}${S.xp} XP · Nv ${level()}</span>`;
+}
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme}
+$('#themeBtn').onclick=()=>{S.theme=(S.theme==='light')?'dark':'light';applyTheme();save()};
+
+/* ---------- roteamento ---------- */
+const TABS=['inicio','simulado','revisao','progresso'];
+let curD='tc',X=null,Q=null;
+function route(){
+  Q=null;const h=location.hash.slice(1);const tab=TABS.includes(h)?h:'inicio';
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab&&!LEGAL[h]));
+  renderStats();
+  if(LEGAL[h]){LEGAL[h]();scrollTo(0,0);return}
+  ({inicio:viewHome,simulado:viewSim,revisao:viewRev,progresso:viewProg})[tab]();
+  scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+$('#tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===(location.hash||'#inicio')){e.preventDefault();route()}});
+const setView=h=>{$('#view').innerHTML=h};
+const go=tab=>{if(location.hash==='#'+tab)route();else location.hash=tab};
+
+/* ---------- início / trilha ---------- */
+function ringSvg(v,max){const p=Math.min(1,v/max),C=2*Math.PI*44;return `<svg class="ring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="var(--panel2)" stroke-width="12"/><circle cx="55" cy="55" r="44" fill="none" stroke="var(--grn)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="26" fill="currentColor">${v}</text><text x="55" y="72" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">de ${max}</text></svg>`}
+function viewHome(){
+  const nm=nextMod(),last=S.last&&MODS.find(m=>m.id===S.last),cont=last&&((S.mods[last.id]||{}).best||0)<.6?last:nm;
+  const due=dueErrs().length,a=accD();
+  setView(`
+  <section class="hero">
+    <div class="card count">
+      <p style="margin:0">Olá, <input class="name" id="nm" value="${esc(S.name)}" placeholder="digite seu nome" aria-label="Seu nome" maxlength="30"></p>
+      <h2 class="slog">Estude. Pratique. <span>Conquiste.</span></h2>
+      <p style="margin:8px 0 6px;opacity:.9">${title()} · nível ${level()} · ${S.xp} XP</p>
+      <div class="lvl"><i style="width:${S.xp%200/2}%"></i></div>
+      <p style="margin:6px 0 16px;opacity:.8;font-size:14px">${200-S.xp%200} XP para o próximo nível · ${streak()} dia(s) seguidos</p>
+      <div class="row">
+        ${cont?`<button class="btn pri" data-act="open" data-v="${cont.id}">${last&&cont===last?'Continuar de onde parei':'Começar a estudar'}</button>`:''}
+        <button class="btn blue" data-act="goSim">Simulado oficial</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="goal">${ringSvg(today(),S.goal)}<div><h3 style="font-size:22px">Meta de hoje</h3><p class="mute" style="margin:4px 0">${today()>=S.goal?'Meta batida! Cada questão a mais é bônus.':'Faltam '+(S.goal-today())+' questões para bater a meta diária.'}</p>
+      ${due?`<button class="btn" data-act="goRev">${due} revis${due>1?'ões':'ão'} para hoje</button>`:'<p class="mute" style="margin:0">Nenhuma revisão pendente hoje.</p>'}</div></div>
+      <div class="facts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="fact"><b>${Object.keys(S.qs).filter(k=>QI[k]).length}<span class="mute" style="font-size:.55em"> / ${qidsOf().length}</span></b><span class="mute">questões diferentes já feitas</span></div>
+        <div class="fact"><b>${a.t?Math.round(a.p*100)+'%':'—'}</b><span class="mute">de acertos</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <h2 style="font-size:24px">Como é a prova</h2>
+    <div class="facts">
+      <div class="fact"><b>60</b>questões A a E, 1 ponto cada</div>
+      <div class="fact"><b>30</b>de Conhecimentos Técnicos</div>
+      <div class="fact"><b>15 + 15</b>Português e Matemática</div>
+      <div class="fact"><b>18 pts</b>mínimo, e ao menos 1 por disciplina</div>
+    </div>
+    <p class="src">Edital nº 03/2026, itens 10.6 e 11.1. Metade da prova vem da apostila técnica: comece pela trilha de Técnicos.</p>
+    <div class="row" style="margin-top:12px"><a class="btn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" href="apostila-passa-ai.pdf" target="_blank" rel="noopener">Baixar a apostila completa (PDF)</a></div>
+  </section>
+  <div class="dtabs" role="tablist">${ORDER.map(d=>`<button class="dtab ${d===curD?'on':''}" role="tab" aria-selected="${d===curD}" data-act="disc" data-v="${d}">${DISC[d].s} · ${qidsOf(d).length} questões</button>`).join('')}</div>
+  <p class="mute" style="margin:0">Banco com <b>${qidsOf().length} questões comentadas</b> no app. Na prova caem 30 de Técnicos, 15 de Português e 15 de Matemática.</p>
+  <div class="path" id="path"></div>`);
+  drawPath();
+  $('#nm').onchange=e=>{S.name=e.target.value.trim();save()};
+}
+function drawPath(){
+  const list=byD(curD),nx=nextMod(curD),off=[0,70,100,70,0,-70,-100,-70];
+  $('#path').innerHTML=list.map((m,i)=>{
+    const st=S.mods[m.id]||{},b=st.best||0,un=unlocked(m),cls=b>=.6?'done':!un?'lock':m===nx?'next':'';
+    const s=starsOf(b);
+    return `<div class="stop ${cls}" style="transform:translateX(clamp(-100px,${off[i%8]}px,100px))">
+      <button class="dot" data-act="${un?'open':'locked'}" data-v="${m.id}" aria-label="${esc(m.t)}${un?'':' (bloqueado)'}">${un?i+1:ICON.lock}</button>
+      <div class="stars" aria-label="${s} estrelas">${[0,1,2].map(k=>ICON.star(k<s?'#ffc61a':'var(--line)')).join('')}</div>
+      <div class="lbl">${esc(m.t)}</div></div>`}).join('');
+}
+
+/* ---------- aula ---------- */
+function viewLesson(id){
+  const m=MODS.find(x=>x.id===id);S.last=id;const st=S.mods[id]||(S.mods[id]={});st.read=true;save();
+  setView(`<article class="lesson">
+    <button class="back" data-act="home">← Voltar à trilha</button>
+    <p class="mute" style="margin:8px 0 4px;font-weight:800">${DISC[m.d].n}</p>
+    <h1>${esc(m.t)}</h1>
+    <p class="src">Fonte: ${esc(m.src)}</p>
+    ${m.lesson.map(([h,html])=>`<section class="card sec"><h2>${esc(h)}</h2>${html}</section>`).join('')}
+    <section class="card sec resumo"><h2>Resumo para revisar</h2><ul>${m.resumo.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>
+    <div class="row" style="margin-top:20px"><button class="btn pri" data-act="quizMod" data-v="${id}">Terminei a leitura: fazer as ${m.q.length} questões</button></div>
+  </article>`);
+  scrollTo(0,0);
+}
+
+/* ---------- quiz (feedback imediato) ---------- */
+function startQuiz(kind,items,modId){
+  if(!items.length){toast('Nenhuma questão disponível.');return}
+  Q={kind,modId,items:shuffle(items),i:0,ok:0,combo:0,xp:0,done:false};showQ();
+}
+function showQ(){
+  const qid=Q.items[Q.i],{m,q}=QI[qid];Q.ord=shuffle([0,1,2,3,4]);Q.done=false;
+  setView(`<div style="max-width:760px;margin:0 auto">
+    <div class="row"><button class="back" data-act="quitQuiz" aria-label="Sair">✕</button><div class="qbar"><i style="width:${Q.i/Q.items.length*100}%"></i></div><span class="combo">${Q.combo>=3?'Sequência x'+Q.combo:''}</span></div>
+    <p class="mute" style="margin:14px 0 0;font-weight:800">${DISC[m.d].s} · ${esc(m.t)} · ${Q.i+1}/${Q.items.length}</p>
+    <p class="stmt">${esc(q.s)}</p>
+    <div class="opts">${Q.ord.map((o,k)=>`<button class="opt" data-act="ans" data-v="${o}"><span class="let">${L[k]}</span><span>${esc(q.o[o])}</span></button>`).join('')}</div>
+    <div id="fb"></div></div>`);
+}
+function answer(o){
+  if(Q.done)return;Q.done=true;
+  const qid=Q.items[Q.i],{m,q}=QI[qid],ok=+o===q.a;
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.v;if(v===q.a)b.classList.add('ok');else if(v===+o)b.classList.add('bad')});
+  record(qid,ok);
+  let g=ok?10:2;if(ok){Q.ok++;Q.combo++;if(Q.combo>=3)g+=5}else Q.combo=0;
+  Q.xp+=g;S.xp+=g;save();renderStats();
+  const last=Q.i===Q.items.length-1;
+  $('#fb').innerHTML=`<div class="card fb ${ok?'ok':'bad'}"><h3>${ok?'Mandou bem! +'+g+' XP':'Quase! Resposta: '+L[Q.ord.indexOf(q.a)]}</h3>
+    <p style="margin:8px 0">${esc(q.e)}</p>
+    <div class="row">${!ok?`<button class="btn" data-act="reread" data-v="${m.id}">Entender por que errei: rever a aula</button>`:''}
+    <button class="btn ${ok?'pri':'blue'}" data-act="nextQ" id="nx">${last?'Ver resultado':'Próxima'}</button></div></div>`;
+  $('#nx').focus();
+}
+function nextQ(){if(Q.i<Q.items.length-1){Q.i++;showQ();scrollTo(0,0)}else endQuiz()}
+function endQuiz(){
+  const p=Q.ok/Q.items.length;let extra='';
+  if(Q.kind==='mod'){const st=S.mods[Q.modId]||(S.mods[Q.modId]={});const was=st.best||0;st.best=Math.max(was,p);st.at=dkey();
+    if(p>=.6&&was<.6){S.xp+=30;Q.xp+=30;extra='Módulo concluído: +30 XP de bônus!'}}
+  save();checkAch();save();renderStats();
+  const s=starsOf(p),m=Q.modId&&MODS.find(x=>x.id===Q.modId);
+  const list=m&&byD(m.d),nm=m&&list[list.indexOf(m)+1];
+  setView(`<div class="card" style="max-width:560px;margin:20px auto;text-align:center">
+    <div class="stars" style="justify-content:center;gap:8px">${[0,1,2].map(k=>`<span style="width:56px;display:block">${ICON.star(k<s?'#ffc61a':'var(--line)')}</span>`).join('')}</div>
+    <h1 style="font-size:40px;margin-top:10px">${Q.ok} de ${Q.items.length}</h1>
+    <p class="mute">${Math.round(p*100)}% de acertos · +${Q.xp} XP</p>
+    ${extra?`<p style="font-weight:800;color:var(--grn)">${extra}</p>`:''}
+    ${Q.kind==='mod'&&p<.6?'<p>Faça 60% ou mais para liberar o próximo módulo. Releia o resumo e tente de novo!</p>':''}
+    <div class="row" style="justify-content:center;margin-top:12px">
+      ${Q.kind==='mod'?`<button class="btn" data-act="quizMod" data-v="${Q.modId}">Refazer</button>`:''}
+      ${nm&&unlocked(nm)?`<button class="btn pri" data-act="open" data-v="${nm.id}">Próximo módulo</button>`:''}
+      <button class="btn blue" data-act="${Q.kind==='rev'?'goRev':'home'}">${Q.kind==='rev'?'Voltar à revisão':'Voltar à trilha'}</button>
+    </div></div>`);
+  Q=null;
+}
+
+/* ---------- simulado ---------- */
+let cfg={d:'',n:10,t:30};
+function viewSim(){
+  if(X)return showX();
+  setView(`<h1 style="font-size:clamp(30px,5vw,44px)">Simulados</h1>
+  <p class="mute">Sem gabarito durante a prova. A correção sai no final, com a explicação de cada questão.</p>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h2 style="font-size:26px">Simulado oficial</h2>
+      <p>Igual à prova: <b>60 questões</b> (15 de Português, 15 de Matemática e 30 de Técnicos), <b>4 horas</b>, nota de 0 a 60 e correção pelos critérios do edital.</p>
+      <button class="btn pri" data-act="startOff">Começar o simulado oficial</button></div>
+    <div class="card"><h2 style="font-size:26px">Simulado personalizado</h2>
+      <p class="mute" style="margin:8px 0 4px">Disciplina</p>
+      <div class="seg" data-g="d">${[['','Todas'],['tc','Técnicos'],['pt','Português'],['mt','Matemática']].map(([v,t])=>`<button data-act="cfg" data-k="d" data-v="${v}" class="${cfg.d===v?'on':''}">${t}</button>`).join('')}</div>
+      <p class="mute" style="margin:12px 0 4px">Quantidade</p>
+      <div class="seg">${[5,10,15,20,30,60,9999].map(v=>`<button data-act="cfg" data-k="n" data-v="${v}" class="${cfg.n===v?'on':''}">${v===9999?'Todas':v}</button>`).join('')}</div>
+      <p class="mute" style="margin:6px 0 0;font-size:14px">Disponíveis: ${qidsOf().length} no total · Técnicos ${qidsOf('tc').length} · Português ${qidsOf('pt').length} · Matemática ${qidsOf('mt').length}</p>
+      <p class="mute" style="margin:12px 0 4px">Tempo</p>
+      <div class="seg">${[[0,'Livre'],[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h']].map(([v,t])=>`<button data-act="cfg" data-k="t" data-v="${v}" class="${cfg.t===v?'on':''}">${t}</button>`).join('')}</div>
+      <button class="btn blue" style="margin-top:16px" data-act="startCustom">Começar</button></div>
+  </div>
+  ${S.sims.length?`<h2 style="margin-top:28px;font-size:26px">Seus últimos simulados</h2><div class="card" style="margin-top:10px">${S.sims.slice(-8).reverse().map(s=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${s.date.split('-').reverse().join('/')} · ${s.mode==='oficial'?'Oficial':'Personalizado'}</span><b>${s.score}/${s.total}${s.mode==='oficial'?(s.pass?' · dentro dos mínimos':' · abaixo dos mínimos'):''}</b></div>`).join('')}</div>`:''}`);
+}
+function pick(d,n){return shuffle(qidsOf(d)).slice(0,n)}
+function startExam(mode,items,mins){
+  X={mode,items,ord:{},ans:{},i:0,start:Date.now(),limit:mins*60000};
+  items.forEach(k=>X.ord[k]=shuffle([0,1,2,3,4]));
+  clearInterval(window.__clk);window.__clk=setInterval(tick,1000);showX();
+}
+function tick(){if(!X)return clearInterval(window.__clk);const el=$('#clock');const used=Date.now()-X.start;
+  if(X.limit&&used>=X.limit){finishExam(true);return}
+  if(el){const ms=X.limit?X.limit-used:used,s=Math.floor(ms/1000);el.textContent=(X.limit?'':'+')+Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}}
+function showX(){
+  const qid=X.items[X.i],{m,q}=QI[qid],ord=X.ord[qid],n=Object.keys(X.ans).length;
+  setView(`<div class="row" style="justify-content:space-between"><h2 style="font-size:24px">${X.mode==='oficial'?'Simulado oficial':'Simulado personalizado'}</h2><span class="clock" id="clock" aria-label="Tempo">--:--</span></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:10px">
+   <div class="card"><p class="mute" style="margin:0;font-weight:800">Questão ${X.i+1} de ${X.items.length} · ${DISC[m.d].s}</p>
+    <p class="stmt">${esc(q.s)}</p>
+    <div class="opts">${ord.map((o,k)=>`<button class="opt ${X.ans[qid]===o?'sel':''}" data-act="xans" data-v="${o}"><span class="let">${L[k]}</span><span>${esc(q.o[o])}</span></button>`).join('')}</div>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><button class="btn" data-act="xmv" data-v="-1" ${X.i?'':'disabled'}>← Anterior</button><button class="btn blue" data-act="xmv" data-v="1" ${X.i<X.items.length-1?'':'disabled'}>Próxima →</button></div></div>
+   <div class="card"><p style="margin:0 0 10px;font-weight:800">${n} de ${X.items.length} respondidas</p>
+    <div class="qnav">${X.items.map((k,i)=>`<button class="${X.ans[k]!==undefined?'a':''} ${i===X.i?'cur':''}" data-act="xgo" data-v="${i}" aria-label="Questão ${i+1}">${i+1}</button>`).join('')}</div>
+    <button class="btn pri" style="width:100%;margin-top:16px" data-act="xfin">Finalizar e corrigir</button></div>
+  </div>`);tick();
+}
+function finishExam(timeout){
+  clearInterval(window.__clk);const x=X;X=null;
+  const per={};let score=0;
+  x.items.forEach(k=>{const{m,q}=QI[k];const p=per[m.d]||(per[m.d]={c:0,t:0});p.t++;const a=x.ans[k];
+    if(a!==undefined){const ok=a===q.a;if(ok){p.c++;score++}record(k,ok)}});
+  const used=Math.min(Date.now()-x.start,x.limit||Infinity),blankN=x.items.filter(k=>x.ans[k]===undefined).length;
+  const pass=score>=18&&ORDER.every(d=>(per[d]||{c:0}).c>=1);
+  const g=score*10+(x.items.length>=60?50:10);S.xp+=g;
+  S.sims.push({date:dkey(),mode:x.mode,score,total:x.items.length,pass:x.mode==='oficial'&&pass,per,ms:used});
+  save();checkAch();save();renderStats();
+  const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/3600)+'h '+pad(Math.floor(s/60)%60)+'min'};
+  setView(`<h1 style="font-size:clamp(30px,5vw,44px)">${timeout?'Tempo esgotado!':'Simulado corrigido'}</h1>
+  <div class="grid3" style="margin-top:16px">
+   <div class="card kpi"><b style="color:var(--yel)">${score}<span style="font-size:.5em" class="mute">/${x.items.length}</span></b>nota (${Math.round(score/x.items.length*100)}%)</div>
+   <div class="card kpi"><b>${x.items.length-score-blankN}</b>erros · ${blankN} em branco</div>
+   <div class="card kpi"><b>${fmt(used)}</b>tempo usado · +${g} XP</div></div>
+  ${x.mode==='oficial'?`<div class="card" style="margin-top:14px;border-left:6px solid ${pass?'var(--grn)':'var(--red)'}"><h3 style="font-size:22px">${pass?'Você atingiu os mínimos do edital':'Abaixo dos mínimos do edital'}</h3><p style="margin:6px 0 0">O edital (item 11.1) exige pelo menos <b>18 pontos</b> no total e <b>1 ponto em cada disciplina</b>. Isso não garante classificação: quanto maior a nota, melhor a posição na lista.</p></div>`:''}
+  <div class="card" style="margin-top:14px"><h3 style="font-size:22px;margin-bottom:10px">Por disciplina</h3>
+   ${ORDER.filter(d=>per[d]).map(d=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${DISC[d].n}</b><span>${per[d].c}/${per[d].t}</span></div><div class="bar"><i style="width:${per[d].c/per[d].t*100}%;background:${DISC[d].c}"></i></div></div>`).join('')}</div>
+  <h2 style="margin-top:24px;font-size:26px">Correção comentada</h2>
+  ${x.items.map((k,i)=>{const{m,q}=QI[k],ord=x.ord[k],a=x.ans[k],ok=a===q.a;
+    return `<details class="card" style="margin-top:8px"><summary>${i+1}. <span style="color:${a===undefined?'var(--mute)':ok?'var(--grn)':'var(--red)'};margin:0 8px">${a===undefined?'Em branco':ok?'Acertou':'Errou'}</span> <span class="mute">${DISC[m.d].s} · ${esc(m.t)}</span></summary>
+     <p class="stmt" style="font-size:17px">${esc(q.s)}</p>
+     ${ord.map((o,j)=>`<p style="margin:4px 0;${o===q.a?'color:var(--grn);font-weight:800':o===a?'color:var(--red);text-decoration:line-through':''}">${L[j]}) ${esc(q.o[o])}</p>`).join('')}
+     <div class="tip">${esc(q.e)}</div></details>`}).join('')}
+  <div class="row" style="margin-top:20px"><button class="btn pri" data-act="goSim">Novo simulado</button><button class="btn" data-act="goRev">Revisar meus erros</button></div>`);
+  scrollTo(0,0);
+}
+
+/* ---------- revisão ---------- */
+function viewRev(){
+  const due=dueErrs(),all=Object.keys(S.errs).filter(k=>QI[k]);
+  const weak=MODS.map(m=>({m,a:accM(m)})).filter(x=>x.a.t>=3).sort((a,b)=>a.a.p-b.a.p).slice(0,5);
+  setView(`<h1 style="font-size:clamp(30px,5vw,44px)">Revisão inteligente</h1>
+  <p class="mute">Cada erro volta para você em 1, 3, 7, 15 e 30 dias. Acertou 5 vezes seguidas na revisão, a questão sai do caderno.</p>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><div class="kpi"><b style="color:var(--yel)">${due.length}</b>revisões para hoje</div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="revDue" ${due.length?'':'disabled'}>Revisar agora</button><button class="btn" data-act="revAll" ${all.length?'':'disabled'}>Adiantar todas (${all.length})</button></div></div>
+   <div class="card"><h3 style="font-size:22px">Assuntos que precisam de reforço</h3>
+    ${weak.length?weak.map(x=>`<div class="row" style="justify-content:space-between;margin-top:8px"><span>${esc(x.m.t)} <span class="mute">· ${DISC[x.m.d].s}</span></span><button class="btn" style="min-height:40px;padding:6px 12px" data-act="open" data-v="${x.m.id}">${Math.round(x.a.p*100)}% · estudar</button></div>`).join(''):'<p class="mute">Responda algumas questões para o app identificar seus pontos fracos.</p>'}
+    ${weak.length?`<button class="btn blue" style="margin-top:12px" data-act="revWeak">Treino de 10 questões nos pontos fracos</button>`:''}</div>
+  </div>
+  <h2 style="margin-top:24px;font-size:26px">Caderno de erros</h2>
+  ${all.length?ORDER.map(d=>{const ks=all.filter(k=>QI[k].m.d===d);return ks.length?`<div class="card" style="margin-top:10px"><h3 style="font-size:20px">${DISC[d].n} (${ks.length})</h3>${ks.map(k=>`<p style="margin:8px 0;border-top:1px solid var(--line);padding-top:8px">${esc(QI[k].q.s.split('\n').pop().slice(0,140))}${QI[k].q.s.length>140?'…':''}<br><span class="mute" style="font-size:14px">${esc(QI[k].m.t)} · próxima revisão ${S.errs[k].due.split('-').reverse().slice(0,2).join('/')} · nível ${S.errs[k].box+1}/5</span></p>`).join('')}</div>`:''}).join(''):'<p class="card mute">Seu caderno está vazio. Toda questão que você errar entra aqui automaticamente.</p>'}`);
+}
+
+/* ---------- progresso ---------- */
+function viewProg(){
+  const a=accD(),days=[...Array(14)].map((_,i)=>addDays(dkey(),i-13)),mx=Math.max(S.goal,...days.map(d=>S.days[d]||0));
+  const est=ORDER.every(d=>accD(d).t>=10)?ORDER.reduce((s,d)=>s+accD(d).p*DISC[d].q,0):null;
+  setView(`<h1 style="font-size:clamp(30px,5vw,44px)">${esc(S.name||'Seu')} progresso</h1>
+  <p class="mute">${title()} · nível ${level()} · ${S.xp} XP (${200-S.xp%200} XP para o próximo nível)</p>
+  <div class="grid3" style="margin-top:16px">
+   <div class="card kpi"><b>${a.t}</b>questões respondidas</div>
+   <div class="card kpi"><b>${a.t?Math.round(a.p*100)+'%':'—'}</b>de acertos no geral</div>
+   <div class="card kpi"><b style="color:var(--yel)">${est===null?'—':Math.round(est)+'/60'}</b>${est===null?'nota estimada (faça 10+ questões de cada disciplina)':'nota estimada pelos seus acertos, proporcional ao peso de cada disciplina. Não é promessa de aprovação.'}</div></div>
+  <div class="grid2" style="margin-top:14px">
+   <div class="card"><h3 style="font-size:22px">Por disciplina</h3>${ORDER.map(d=>{const x=accD(d);return `<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>${DISC[d].n}</b><span>${x.t?Math.round(x.p*100)+'% de '+x.t:'sem respostas'}</span></div><div class="bar"><i style="width:${x.p*100}%;background:${DISC[d].c}"></i></div></div>`}).join('')}</div>
+   <div class="card"><h3 style="font-size:22px">Últimos 14 dias</h3><p class="mute" style="margin:2px 0 10px">${streak()} dia(s) seguidos · meta de ${S.goal}/dia</p>
+    <div class="days">${days.map(d=>`<div title="${d}: ${S.days[d]||0} questões"><span style="height:${(S.days[d]||0)/mx*100}%;${(S.days[d]||0)>=S.goal?'background:var(--grn)':''}"></span>${+d.slice(8)}</div>`).join('')}</div></div></div>
+  <div class="card" style="margin-top:14px"><h3 style="font-size:22px">Módulos</h3>
+   ${ORDER.map(d=>`<p style="margin:14px 0 4px;font-weight:800">${DISC[d].n}</p>`+byD(d).map(m=>{const x=accM(m),b=(S.mods[m.id]||{}).best||0;return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(m.t)}</span><span class="mute">${x.t?Math.round(x.p*100)+'% · ':''}${'★'.repeat(starsOf(b))||(unlocked(m)?'a fazer':'bloqueado')}</span></div>`}).join('')).join('')}</div>
+  <h2 style="margin-top:24px;font-size:26px">Conquistas</h2>
+  <div class="grid3" style="margin-top:10px">${ACH.map(x=>`<div class="badge ${S.ach[x.id]?'got':''}"><div class="ic">${S.ach[x.id]?ICON.star('#3a2a00'):ICON.lock}</div><div><b>${x.t}</b><br><span class="mute" style="font-size:14px">${x.d}</span></div></div>`).join('')}</div>
+  <h2 style="margin-top:24px;font-size:26px">Ajustes</h2>
+  <div class="card" style="margin-top:10px">
+   <div class="row"><label for="goal"><b>Meta diária de questões</b></label><input type="number" id="goal" min="5" max="200" value="${S.goal}" style="width:100px"></div>
+   <div class="row" style="margin-top:12px"><label><input type="checkbox" id="free" ${S.free?'checked':''} style="width:20px;height:20px"> <b>Liberar todos os módulos</b> <span class="mute">(sem exigir 60% no anterior)</span></label></div>
+   <details style="margin-top:12px"><summary>Levar meu progresso para outro aparelho</summary>
+    <p class="mute">Seu progresso fica salvo neste navegador. Para usar em outro aparelho, copie o código abaixo e cole lá.</p>
+    <textarea id="exp" readonly></textarea><div class="row"><button class="btn" data-act="copy">Copiar código</button></div>
+    <p style="margin-top:12px"><b>Colar código de outro aparelho</b></p><textarea id="imp" placeholder="Cole aqui o código"></textarea><div class="row"><button class="btn blue" data-act="import">Importar progresso</button></div></details>
+   <button class="btn" style="margin-top:14px;color:var(--red)" data-act="reset">Apagar todo o progresso</button>
+  </div>`);
+  $('#exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $('#goal').onchange=e=>{S.goal=Math.max(5,Math.min(200,+e.target.value||20));save()};
+  $('#free').onchange=e=>{S.free=e.target.checked;save()};
+}
+
+/* ---------- termos de uso e privacidade ---------- */
+const FIM=()=>CONFIG.desativacao?`em <b>${esc(CONFIG.desativacao)}</b>`:'após a divulgação do <b>resultado final</b> do Processo Seletivo Simplificado do IBGE para Recenseador (Edital nº 03/2026)';
+const legalHead=t=>`<button class="back" data-act="home">← Voltar</button><article class="lesson"><h1>${t}</h1><p class="src">Última atualização: dezembro de 2026</p>`;
+const sec=(h,b)=>`<section class="card sec"><h2>${h}</h2>${b}</section>`;
+const LEGAL={
+ termos:()=>setView(legalHead('Termos de Uso')+
+  sec('1. O que é o Passa Aí',`<p>O Passa Aí é uma plataforma de estudo independente, voltada exclusivamente à preparação para o Processo Seletivo Simplificado de <b>Recenseador do 12º Censo Agropecuário, Florestal e Aquícola do IBGE (Edital nº 03/2026)</b>. Não é um produto oficial e não tem vínculo com o IBGE nem com a Fundação Cesgranrio.</p><p>Responsável: ${cfgTxt('empresa','nome ou razão social')} · ${cfgTxt('cnpj','CPF/CNPJ')} · contato: ${cfgTxt('email','e-mail')}.</p>`)+
+  sec('2. Prazo de disponibilidade e desativação',`<p>O Passa Aí é um produto <b>temporário</b>, criado apenas para este concurso. O acesso ficará disponível até o encerramento do concurso e o app será <b>desativado</b> ${FIM()}.</p><ul><li>Se o cronograma oficial mudar, a data de desativação acompanhará a nova data do resultado final.</li><li>Avisaremos dentro do app, com antecedência, a data exata da desativação.</li><li>Após a desativação, o acesso ao app, às questões e ao progresso será encerrado definitivamente. Não haverá prorrogação nem reembolso pelo encerramento, que faz parte da natureza do produto.</li><li>A apostila em PDF que você baixar continua sendo sua para uso pessoal.</li></ul>`)+
+  sec('3. Licença de uso',`<p>Ao comprar, você recebe uma licença <b>pessoal, intransferível e não exclusiva</b> para usar o app e a apostila durante o período de disponibilidade. É proibido compartilhar o acesso, revender, copiar, publicar ou distribuir as questões, as aulas e a apostila, no todo ou em parte.</p>`)+
+  sec('4. Conteúdo e responsabilidade',`<ul><li>As questões são <b>originais</b>, escritas no estilo da banca. Não são questões oficiais de provas anteriores.</li><li>O conteúdo técnico segue a apostila oficial indicada no Anexo III do edital. Ainda assim, pode conter erros: confira sempre os documentos oficiais em cesgranrio.org.br.</li><li>O Passa Aí <b>não garante aprovação</b>. A nota estimada e as estatísticas servem apenas para orientar o estudo.</li></ul>`)+
+  sec('5. Compra, arrependimento e reembolso',`<p>A compra é processada pela plataforma de pagamentos parceira (Cakto). Conforme o art. 49 do Código de Defesa do Consumidor, você pode desistir em até <b>7 dias</b> contados da compra, com reembolso integral, pelo canal da plataforma ou pelo e-mail ${cfgTxt('email','e-mail')}.</p>`)+
+  sec('6. Alterações e foro',`<p>Estes termos podem ser atualizados; a versão vigente fica sempre nesta página. Fica eleito o foro do domicílio do consumidor, conforme o Código de Defesa do Consumidor.</p>`)+'</article>'),
+ privacidade:()=>setView(legalHead('Política de Privacidade (LGPD)')+
+  sec('1. Quem cuida dos seus dados',`<p>Controlador: ${cfgTxt('empresa','nome ou razão social')} · ${cfgTxt('cnpj','CPF/CNPJ')}. Encarregado pelo tratamento de dados (LGPD, art. 41): ${cfgTxt('email','e-mail')}.</p><p>Esta política segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).</p>`)+
+  sec('2. Quais dados tratamos',`<ul><li><b>Progresso de estudo</b> (respostas, acertos, XP, revisões, simulados) e o <b>nome</b> que você digitar, se quiser: ficam salvos <b>somente no seu navegador</b>, neste aparelho. Não são enviados para nossos servidores.</li><li><b>Dados da compra</b> (nome, e-mail, CPF e dados de pagamento): coletados e tratados pela plataforma de pagamentos (Cakto), conforme a política dela. Recebemos apenas o necessário para liberar seu acesso, como nome e e-mail.</li><li><b>Dados técnicos</b> (endereço IP, navegador, data e hora): podem ser registrados automaticamente pelo serviço de hospedagem e pelo Google Fonts, que entrega as fontes do app.</li></ul>`)+
+  sec('3. Para que usamos e com qual base legal',`<ul><li>Liberar e manter seu acesso: <b>execução de contrato</b> (art. 7º, V).</li><li>Emitir documentos fiscais e cumprir obrigações legais: <b>obrigação legal</b> (art. 7º, II).</li><li>Segurança e prevenção de fraudes no acesso: <b>legítimo interesse</b> (art. 7º, IX).</li><li>Envio de avisos sobre o produto, como a data de desativação: <b>execução de contrato</b>.</li></ul><p>Não vendemos seus dados e não os usamos para publicidade de terceiros.</p>`)+
+  sec('4. Com quem compartilhamos',`<p>Apenas com os operadores necessários ao serviço: a plataforma de pagamento (Cakto), o serviço de hospedagem e, quando exigido, autoridades públicas, nos termos da lei.</p>`)+
+  sec('5. Por quanto tempo guardamos',`<p>Os dados de acesso são mantidos enquanto o app estiver disponível. Após a desativação ${FIM()}, eles serão <b>eliminados em até 90 dias</b>, exceto os que a lei obriga a guardar (como registros fiscais). O progresso salvo no seu navegador pode ser apagado por você a qualquer momento em <b>Progresso → Ajustes → Apagar todo o progresso</b>.</p>`)+
+  sec('6. Seus direitos (art. 18 da LGPD)',`<p>Você pode pedir, a qualquer momento: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; informação sobre compartilhamento; e revogação do consentimento, quando for o caso. Envie seu pedido para ${cfgTxt('email','e-mail')}; responderemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>`)+
+  sec('7. Cookies e armazenamento local',`<p>O app não usa cookies de rastreamento nem de publicidade. Usamos apenas o <b>armazenamento local do navegador</b> (localStorage) para guardar seu progresso.</p>`)+
+  sec('8. Segurança e público',`<p>Adotamos medidas técnicas razoáveis para proteger os dados. O produto é destinado a maiores de 18 anos, idade mínima exigida pelo edital para a contratação.</p>`)+'</article>')
+};
+
+/* ---------- ações ---------- */
+const ACT={
+ home:()=>{Q=null;go('inicio')},goSim:()=>go('simulado'),goRev:()=>go('revisao'),
+ disc:v=>{curD=v;document.querySelectorAll('.dtab').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});drawPath()},
+ open:v=>{curD=MODS.find(m=>m.id===v).d;viewLesson(v)},
+ locked:()=>toast('Faça 60% no módulo anterior para liberar este.'),
+ reread:v=>{const m=MODS.find(x=>x.id===v);modal(`<h3 style="font-size:22px">${esc(m.t)}: resumo</h3><ul>${m.resumo.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><p class="src">${esc(m.src)}</p>`,[['Ver a aula completa','',()=>{Q=null;viewLesson(v)}],['Voltar à questão','pri']])},
+ quizMod:v=>{const m=MODS.find(x=>x.id===v);startQuiz('mod',m.q.map((_,i)=>v+'-'+i),v)},
+ ans:v=>answer(v),nextQ:()=>nextQ(),
+ quitQuiz:()=>modal('<h3 style="font-size:22px">Sair das questões?</h3><p>O que você já respondeu fica salvo.</p>',[['Continuar respondendo',''],['Sair','pri',()=>{const k=Q&&Q.kind;Q=null;k==='rev'?go('revisao'):go('inicio')}]]),
+ cfg:(v,b)=>{cfg[b.dataset.k]=b.dataset.k==='d'?v:+v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))},
+ startOff:()=>startExam('oficial',shuffle([...pick('pt',15),...pick('mt',15),...pick('tc',30)]),240),
+ startCustom:()=>{const it=pick(cfg.d,cfg.n);if(it.length<cfg.n&&cfg.n!==9999)toast('Usando as '+it.length+' questões disponíveis.');startExam('custom',it,cfg.t)},
+ xans:v=>{const k=X.items[X.i];X.ans[k]=+v;showX()},
+ xmv:v=>{X.i=Math.max(0,Math.min(X.items.length-1,X.i+ +v));showX();scrollTo(0,0)},
+ xgo:v=>{X.i=+v;showX()},
+ xfin:()=>{const b=X.items.length-Object.keys(X.ans).length;modal(`<h3 style="font-size:22px">Finalizar o simulado?</h3><p>${b?'Você deixou <b>'+b+'</b> questão(ões) em branco. ':''}Depois de finalizar não dá para mudar as respostas.</p>`,[['Voltar à prova',''],['Finalizar e corrigir','pri',()=>finishExam(false)]])},
+ revDue:()=>startQuiz('rev',dueErrs()),revAll:()=>startQuiz('rev',Object.keys(S.errs).filter(k=>QI[k])),
+ revWeak:()=>{const w=MODS.map(m=>({m,a:accM(m)})).filter(x=>x.a.t>=3).sort((a,b)=>a.a.p-b.a.p).slice(0,3);startQuiz('rev',shuffle(w.flatMap(x=>x.m.q.map((_,i)=>x.m.id+'-'+i))).slice(0,10))},
+ copy:()=>{const t=$('#exp');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Código copiado!'),()=>toast('Selecione o texto e copie manualmente.'))},
+ import:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(typeof o!=='object'||!o.qs)throw 0;S=Object.assign(blank(),o);save();applyTheme();toast('Progresso importado!');route()}catch(e){toast('Código inválido.')}},
+ reset:()=>modal('<h3 style="font-size:22px">Apagar todo o progresso?</h3><p>XP, estatísticas, caderno de erros e simulados serão apagados neste aparelho. Não dá para desfazer.</p>',[['Cancelar',''],['Apagar tudo','pri',()=>{S=blank();save();applyTheme();route();toast('Progresso apagado.')}]])
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v,b)}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(Q&&!Q.done&&/^[a-eA-E1-5]$/.test(e.key)){const k=isNaN(e.key)?'abcde'.indexOf(e.key.toLowerCase()):+e.key-1;const b=document.querySelectorAll('.opt')[k];b&&b.click()}
+  else if(Q&&Q.done&&e.key==='Enter'&&document.activeElement.id!=='nx'){nextQ()}});
+
+applyTheme();route();
+if(!S.aviso)modal(`<h3 style="font-size:24px">Bem-vindo ao Passa Aí!</h3><p>Este app foi feito <b>só para o concurso de Recenseador do IBGE (Edital nº 03/2026)</b>. Ele fica disponível até o encerramento do concurso e depois será <b>desativado</b>.</p><p>Seu progresso fica salvo apenas neste navegador. Ao continuar, você concorda com os <a href="#termos" style="color:inherit">Termos de Uso</a> e a <a href="#privacidade" style="color:inherit">Política de Privacidade</a>.</p>`,[['Entendi, vamos estudar!','pri',()=>{S.aviso=dkey();save()}]]);
+}
+</script>
+</body>
+</html>
